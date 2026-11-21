@@ -79,8 +79,9 @@ Guided by our deterministic `26.0s` (`624` frames, `1280×720 @ 24fps`, `0` HUD)
 
 ---
 
-## 4. Deep Engineering Docs (Mandatory Reading Before V3!)
+## 4. Deep Engineering Docs & Reusable Antigravity Skill
 
+- **[`.agents/skills/benchmark-v3-workflow/`](./.agents/skills/benchmark-v3-workflow/SKILL.md)** — Ready-to-use Antigravity Custom Skill packaging our hardened 6-Step + 4-Gate V3 SOP, empirical `Carbon`/`Argon`/`Neon` routing matrix, 10 post-mortem guardrails, live Crossref DOI verifier (`scripts/verify_crossref_dois.py`), and Windows GPU lock (`scripts/run_blender_locked.py`). Automatically discovered when opening this repo, or copy to `~/.gemini/config/skills/benchmark-v3-workflow/` for global reuse across all projects!
 - **[POSTMORTEM.md](./POSTMORTEM.md)** — Full **1,117-step transcript forensic aftermath** documenting all **10 Human-Side Bottlenecks** and **8 AI/Swarm Architecture Bottlenecks** with exact step citations and verbatim excerpts so V3 repeats zero mistakes.
 - **[WORKFLOW_V3_BLUEPRINT.md](./WORKFLOW_V3_BLUEPRINT.md)** — Critically reviewed & hardened **Reusable Benchmark Workflow** (User's 6-Step Framework + 4 Battle-Tested Safety/QA Gates + Verified `Carbon` / `Argon` / `Neon` / `Hydrogen` / `Omni` Model-Routing Matrix + 3 Execution Presets).
 - **[PROMPTS.md](./PROMPTS.md)** — Verbatim archive of lookdev reference prompts and `v1`/`v2` Omni 1.2 Flash V2V prompts.
