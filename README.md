@@ -24,24 +24,29 @@ Guided by our deterministic `26.0s` (`624` frames, `1280×720 @ 24fps`, `0` HUD)
 | **`v2` Procedural (`v2-full-swarm/`, Pass 5.1)** | **`4+1 All-Neon-XHigh` Full Swarm** + 3 Lookdev Refs + Python SDF/Subdiv `.glb` + 4K PBR/AO + Penner 6-Gaussian SSS LUT + Jimenez Dual-Lobe GGX + Hill/Barré-Brisebois RNM + Estevez-Kulla Charlie Sheen + `CleanGTAOPass` + `THREE.AgXToneMapping` + `16×` Anisotropy | `178.2K` / `271.8K` | **60 FPS** (`0` errs/warns) | **`24%`** (Passes 1–3) / `44%` (through Pass 5.1) | **Used LESS quota than `v1` Lean while delivering 3× quality!** 100% seamless 360° `NECK_SEAM`, live blinks/gaze/hair sway; **best 3D guide for Omni V2V**. |
 | **`Hunyuan3D-2.1` + Blender 5.3 PBR** | Free HF `tencent/Hunyuan3D-2.1` `/shape_generation` + Blender 5.3 Per-Texel 2K Voronoi Projection + RTX 2070 OptiX AO | `131.5K` / `225.1K` | **60 FPS** | **$0** (Local Blender + Free Space) | 95%+ silhouette & organic leather/denim fold match to `ref_01`; single-mesh `octree=256` head is soft on close-ups. |
 | **Blender 5.3 + `MPFB2` Photo (Method A)** | Official MakeHuman `MPFB2` CC0 360° watertight human + landmark-locked 2K `ref_02` photo face/micro-normal + tailored jacket/tank/CC0 jeans + Subsurf-2 `long01` hair + Pass 5 WebGL SSS/RNM | `806.2K` / `899.7K` | **60 FPS** | **$0** (100% Local) | Zero neck seam, zero back hole, AAA face pores/eyes; script-extracted jacket edge & belt fit remain less organic than sculpted clothing. *(Reproducible via `scripts/blender_build_mpfb2_photoreal.py`)* |
-| **Blender 5.3 `Super-Hybrid v2` (Method B)** | Spotless `Hunyuan3D` body (Pass 7–8 fixed hips, closed back, clamped neck weld) + photoreal `ref_02` `MPFB2` head/eyes/hair + 18K gold hoops + Pass 5 WebGL SSS/RNM | `158.8K` / `252.4K` | **60 FPS** | **$0** (100% Local) | Best full-body real-time silhouette; close-up 360° reveals inherent seam ceiling of grafting two heterogeneous meshes. |
-| **`v2` Omni 1.2 Flash 1080p V2V ★** | Deterministic 624-frame `v2 Proc` guide + 3 locked `v2` refs (`crop_portrait_front`, `crop_fullbody_front`, `ref_03_miami_dusk_scene`) via `gemini-omni-1.2-flash` (`v1beta`) | `1920×1080 @ 24fps` | `26.069s` MP4 | Gemini API (`v1beta`) | **Cinema-grade live-action photorealism** with 100% identity, wardrobe, camera, and Ocean Drive neon lock across all 26s! |
+| **Blender 5.3 `Super-Hybrid v2` (Pass 7–8)** | Spotless `Hunyuan3D` body + photoreal `ref_02` `MPFB2` head/eyes/hair + clamped neck weld | `158.8K` / `252.4K` | **60 FPS** | **$0** (100% Local) | Strong front silhouette, but back remained flat procedural solid color (no denim pockets/seams) and head/body used mismatched refs. |
+| **Omni-Baked 360° `Hybrid B ★` (Pass 9.1, `?v=10`) ★★** | **Closed-Loop Feedback:** Feeds 4 extracted `1920×1080` `v2` Omni frames (`omni_01` torso, `omni_02` dead-straight portrait, `omni_05` **180° back**, `omni_06` front jeans) BACK into Blender 5.3 OptiX (`blender_omni_texture_hunyuan.py` + `blender_build_super_hybrid.py`) with 2K derived body micro-normal, 0.00-delta neck RGB sync, closed collar cap, deflated back-hair lump, and feathered 3D wavy hair! | `159.9K` / `253.5K` | **60 FPS** (`0` errs/warns/404s) | **$0** (100% Local Blender) | **Breakthrough real-time 360° upgrade:** real photographic **180° stitched indigo denim back pockets + orange topstitching + burgundy leather jacket back seams**, lush feathered wavy espresso hair, and dead-straight 1080p Omni pores/freckles/satin lips synced seamlessly to the triple gold-chain chest! |
+| **`v2` Omni 1.2 Flash 1080p V2V ★** | Deterministic 624-frame `v2 Proc` guide + 3 locked `v2` refs (`crop_portrait_front`, `crop_fullbody_front`, `ref_03_miami_dusk_scene`) via `gemini-omni-1.2-flash` (`v1beta`) | `1920×1080 @ 24fps` | `26.069s` MP4 | Gemini API (`v1beta`) | **Cinema-grade live-action photorealism** with 100% identity, wardrobe, camera, and Ocean Drive neon lock across all 26s — AND powers the closed-loop 360° texture bake above! |
 
 ---
 
-## 3. Visual Audit Gallery (Live 60 FPS WebGL2 & RTX 2070 OptiX Cycles)
+## 3. Visual Audit Gallery (Pass 9.1 Omni-Baked 360° Hybrid ★ & Live 60 FPS WebGL2)
 
-| `v2` Pass 5.1 Live 60 FPS WebGL2 (`VICE_NEON`) | `v2` Pass 8 Responsive HUD + Fixed `Hybrid B` (`700×900`) |
+| Pass 9.1 Live 60 FPS WebGL2 — 3/4 Portrait (1080p Omni Face + 0.00-Delta Neck) | Pass 9.1 Live 60 FPS WebGL2 — 180° Back (Real Omni Denim Pockets + Wavy Hair!) |
+|---|---|
+| ![Pass 9.1 Portrait 3/4](./docs/gallery/v2_pass9_webgl_portrait34.png) | ![Pass 9.1 Back 180° Vice](./docs/gallery/v2_pass9_webgl_back180.png) |
+
+| Pass 9.1 Live 60 FPS WebGL2 — Full Body (`VICE_NEON`, `253.5K tris`) | Pass 9.1 Live 60 FPS WebGL2 — 180° Back (`CREAM_STUDIO` Neutral Albedo) |
+|---|---|
+| ![Pass 9.1 Full Body](./docs/gallery/v2_pass9_webgl_fullbody.png) | ![Pass 9.1 Back 180° Studio](./docs/gallery/v2_pass9_studio_back180.png) |
+
+| Pass 9.1 OptiX Cycles 6-View 360° Audit — Omni-Baked `Hybrid B ★` | Previous Pass 7/8 `Hybrid B` Before Omni Feedback (Flat Mannequin Back) |
+|---|---|
+| ![Pass 9.1 Cycles 6-View](./docs/gallery/v2_pass9_omni_hybrid_cycles_6view.png) | ![Cycles 6-View Method B Before](./docs/gallery/blender_cycles_method_b_6view.png) |
+
+| `v2` Pass 5.1 Live 60 FPS WebGL2 (`VICE_NEON`) | `v2` Pass 8 Responsive HUD (`700×900`) |
 |---|---|
 | ![v2 Pass 5.1 Vice Hero](./docs/gallery/v2_pass5_vice_hero.png) | ![v2 Pass 8 Narrow HUD](./docs/gallery/webgl_pass8_narrow_hud_fixed.png) |
-
-| Pass 7 Live WebGL2 Portrait (`MPFB2 Photo A` + Penner SSS/RNM) | Pass 7 Live WebGL2 Back Audit (`Hybrid B` — 0 Back Hole, 0 Hip Patch) |
-|---|---|
-| ![Pass 7 Portrait MPFB2 A](./docs/gallery/webgl_pass7_portrait_mpfb2_a.png) | ![Pass 7 Back Hybrid B](./docs/gallery/webgl_pass7_back_hybrid_b.png) |
-
-| Blender 5.3 OptiX Cycles 6-View 360° Audit — Method A | Blender 5.3 OptiX Cycles 6-View 360° Audit — Method B |
-|---|---|
-| ![Cycles 6-View Method A](./docs/gallery/blender_cycles_method_a_6view.png) | ![Cycles 6-View Method B](./docs/gallery/blender_cycles_method_b_6view.png) |
 
 ---
 

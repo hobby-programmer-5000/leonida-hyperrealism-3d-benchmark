@@ -133,11 +133,11 @@ export const VIEW_MODE_META = {
 };
 
 export const CHARACTER_MODELS = {
-  procedural:   { id: 'procedural',   label: 'v2 Procedural',       shortLabel: 'v2 Proc',    url: null },
-  hunyuan:      { id: 'hunyuan',      label: 'Hunyuan3D + Blender', shortLabel: 'Hunyuan',    url: './assets/models/leonida_hunyuan_blender_pbr.glb?v=7' },
-  mpfb2_photo:  { id: 'mpfb2_photo',  label: 'MPFB2 Photo (A)',     shortLabel: 'MPFB2 A',    url: './assets/models/leonida_mpfb2_photoreal.glb?v=7' },
-  super_hybrid: { id: 'super_hybrid', label: 'Super-Hybrid v2 (B)', shortLabel: 'Hybrid B ★', url: './assets/models/leonida_super_hybrid_blender.glb?v=8' },
-  mpfb2:        { id: 'mpfb2',        label: 'MPFB2 CC0',           shortLabel: 'MPFB2',      url: './assets/models/leonida_mpfb2_blender.glb?v=7' },
+  procedural:   { id: 'procedural',   label: 'v2 Procedural',         shortLabel: 'v2 Proc',    url: null },
+  hunyuan:      { id: 'hunyuan',      label: 'Hunyuan3D Omni PBR',    shortLabel: 'Hunyuan',    url: './assets/models/leonida_hunyuan_blender_pbr.glb?v=10' },
+  mpfb2_photo:  { id: 'mpfb2_photo',  label: 'MPFB2 Photo (A)',       shortLabel: 'MPFB2 A',    url: './assets/models/leonida_mpfb2_photoreal.glb?v=7' },
+  super_hybrid: { id: 'super_hybrid', label: 'Omni-Baked Hybrid (B)', shortLabel: 'Hybrid B ★', url: './assets/models/leonida_super_hybrid_blender.glb?v=10' },
+  mpfb2:        { id: 'mpfb2',        label: 'MPFB2 CC0',             shortLabel: 'MPFB2',      url: './assets/models/leonida_mpfb2_blender.glb?v=7' },
 };
 
 export const CAMERA_PRESETS = {
