@@ -1,0 +1,16 @@
+{
+  "name": "leonida-v3-benchmark",
+  "version": "3.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Leonida V3 — Preset C Full 3-Way Paradigm (One-Shot Carbon vs Orchestration Argon vs Clean-Room Swarm Neon) x Technique 3D Character Benchmark Arena",
+  "scripts": {
+    "serve": "npx http-server -p 8767 -c-1"
+  },
+  "dependencies": {
+    "three": "^0.174.0"
+  },
+  "devDependencies": {
+    "playwright": "^1.51.1"
+  }
+}

@@ -1,0 +1,386 @@
+{
+  "timestamp": "2026-11-21T07:15:25.782Z",
+  "url": "http://127.0.0.1:8767/?track=none&v=final",
+  "gpu": {
+    "webglVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+    "vendor": "Google Inc. (NVIDIA)",
+    "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 2070 with Max-Q Design (0x00001F10) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "isHardwareAccelerated": true
+  },
+  "strictZeroDefect": {
+    "passed": true,
+    "consoleErrorCount": 0,
+    "consoleWarningCount": 0,
+    "pageErrorCount": 0,
+    "networkFailureCount": 0,
+    "totalDefectCount": 0
+  },
+  "narrowHudCheck": {
+    "viewport": "700x900",
+    "panelCount": 5,
+    "buttonCount": 22,
+    "panelOverlaps": [],
+    "buttonOverlaps": [],
+    "clippedElements": [],
+    "passed": true,
+    "panels": [
+      {
+        "label": "div.hud-telemetry(\"FPS 59 TRIS 283.7k VERTS 162.4k \")",
+        "left": 22,
+        "top": 89.2,
+        "right": 678,
+        "bottom": 119.2,
+        "width": 656,
+        "height": 30
+      },
+      {
+        "label": "nav.hud-card.hud-utils(\"FX ONREFSPAPERSHUD\")",
+        "left": 480.1,
+        "top": 134.2,
+        "right": 690,
+        "bottom": 168.8,
+        "width": 209.9,
+        "height": 34.6
+      },
+      {
+        "label": "div.hud-card.hud-dock-group(\"TracksT1 · CarbonT2 · ArgonT3 · \")",
+        "left": 175.9,
+        "top": 776.2,
+        "right": 524.1,
+        "bottom": 810.8,
+        "width": 348.1,
+        "height": 34.6
+      },
+      {
+        "label": "div.hud-card.hud-dock-group(\"LookdevCreamNeutralDuskClayWireS\")",
+        "left": 177.8,
+        "top": 815.8,
+        "right": 522.2,
+        "bottom": 850.4,
+        "width": 344.4,
+        "height": 34.6
+      },
+      {
+        "label": "div.hud-card.hud-dock-group(\"6-ViewFront 0°Front3/4 Front3/4S\")",
+        "left": 114.7,
+        "top": 855.4,
+        "right": 585.3,
+        "bottom": 890,
+        "width": 470.5,
+        "height": 34.6
+      }
+    ],
+    "screenshot": {
+      "path": "reviews/arena_narrow_700x900.png",
+      "absolutePath": "C:\\Users\\ckstn\\.gemini\\antigravity\\scratch\\leonida-v3-benchmark\\reviews\\arena_narrow_700x900.png",
+      "width": 700,
+      "height": 900,
+      "bytes": 536110
+    }
+  },
+  "tracks": {
+    "track1": {
+      "id": "track1",
+      "ready": true,
+      "trackStatus": "ready",
+      "switchError": null,
+      "loadTimeMs": 7754.1,
+      "arenaLoadTimeMs": 474,
+      "fps": 60,
+      "fpsMedian": 59.88,
+      "fpsP5": 59.52,
+      "fpsFromArena": 60,
+      "frameMsAvg": 16.67,
+      "frameMsP95": 16.8,
+      "frameMsMax": 16.8,
+      "triangles": 251364,
+      "vertices": 143415,
+      "drawCalls": 22,
+      "meshes": 20,
+      "materials": 20,
+      "activeTrackReported": "track1",
+      "trackMeta": {
+        "id": "track1",
+        "name": "Track 1: One-Shot Carbon",
+        "shortLabel": "T1 · Carbon",
+        "paradigm": "One-Shot Frontier",
+        "model": "Gemini 4 Carbon (High)",
+        "technique": "Watertight MPFB2+BMesh Sculpt · 2K Tri-View Voronoi PBR · Morph Blink/Breath + GPU Hair Sway",
+        "notes": "20 meshes, 251,364 tris. Zero neck grafting, 3D woven twin French braids, dual-shell wet-cornea eyes, stitched 180° denim pockets & pebbled burgundy biker jacket.",
+        "glbPath": "tracks/track1-carbon/leonida_v3_carbon.glb"
+      },
+      "glbDisk": {
+        "path": "tracks/track1-carbon/leonida_v3_carbon.glb",
+        "bytes": 12295272,
+        "mb": 11.73
+      },
+      "arenaErrors": [],
+      "scopedDefectCounts": {
+        "consoleErrors": 0,
+        "consoleWarnings": 0,
+        "pageErrors": 0,
+        "networkFailures": 0
+      },
+      "screenshots": {
+        "webgl6View": {
+          "path": "reviews/track1_webgl_6view.png",
+          "absolutePath": "C:\\Users\\ckstn\\.gemini\\antigravity\\scratch\\leonida-v3-benchmark\\reviews\\track1_webgl_6view.png",
+          "width": 1920,
+          "height": 1280,
+          "bytes": 4014467,
+          "allTilesNonBlank": true,
+          "tileStats": [
+            {
+              "label": "[1] FRONT FULL (0°)",
+              "lumaMean": 188.7,
+              "lumaStd": 54.2,
+              "nonBlank": true
+            },
+            {
+              "label": "[2] 3/4 FRONT (35°)",
+              "lumaMean": 189.7,
+              "lumaStd": 53.7,
+              "nonBlank": true
+            },
+            {
+              "label": "[3] PORTRAIT MACRO (0°)",
+              "lumaMean": 140.4,
+              "lumaStd": 68.6,
+              "nonBlank": true
+            },
+            {
+              "label": "[4] SIDE PROFILE (90°)",
+              "lumaMean": 197.6,
+              "lumaStd": 45.1,
+              "nonBlank": true
+            },
+            {
+              "label": "[5] 180° BACK UPPER",
+              "lumaMean": 101.5,
+              "lumaStd": 78.9,
+              "nonBlank": true
+            },
+            {
+              "label": "[6] 180° BACK LOWER",
+              "lumaMean": 127.4,
+              "lumaStd": 73.4,
+              "nonBlank": true
+            }
+          ]
+        },
+        "duskHero": {
+          "path": "reviews/track1_dusk_hero.png",
+          "absolutePath": "C:\\Users\\ckstn\\.gemini\\antigravity\\scratch\\leonida-v3-benchmark\\reviews\\track1_dusk_hero.png",
+          "width": 1440,
+          "height": 900,
+          "bytes": 1181036
+        }
+      },
+      "passGate55Technical": true
+    },
+    "track2": {
+      "id": "track2",
+      "ready": true,
+      "trackStatus": "ready",
+      "switchError": null,
+      "loadTimeMs": 4011.2,
+      "arenaLoadTimeMs": 566,
+      "fps": 59.99,
+      "fpsMedian": 59.88,
+      "fpsP5": 58.48,
+      "fpsFromArena": 60,
+      "frameMsAvg": 16.67,
+      "frameMsP95": 17.1,
+      "frameMsMax": 17.2,
+      "triangles": 204576,
+      "vertices": 118800,
+      "drawCalls": 99,
+      "meshes": 97,
+      "materials": 12,
+      "activeTrackReported": "track2",
+      "trackMeta": {
+        "id": "track2",
+        "name": "Track 2: Orchestration Argon",
+        "shortLabel": "T2 · Argon",
+        "paradigm": "Strategic Iterative Single-Agent Orchestrator",
+        "model": "Gemini 4 Argon (High)",
+        "technique": "Blender 5.3 + MPFB2 Watertight Latina Anatomy + Sculpted/Solidified 3D Wardrobe + 3-View (0°/90°/180°) Voronoi-Dilated 2K Baking",
+        "notes": "100% continuous watertight MPFB2 body (zero neck grafting), landmark-locked 2K v3_ref_02 face, opaque wet-cornea high-poly eyes, sculpted twin French-braid crown + feathered wavy espresso hair, and 3-view (0°/90°/180°) projected biker jacket & high-waisted indigo jeans with real 180° stitched back pockets.",
+        "glbPath": "http://127.0.0.1:8767/tracks/track2-argon/leonida_v3_argon.glb"
+      },
+      "glbDisk": {
+        "path": "tracks/track2-argon/leonida_v3_argon.glb",
+        "bytes": 22585480,
+        "mb": 21.54
+      },
+      "arenaErrors": [],
+      "scopedDefectCounts": {
+        "consoleErrors": 0,
+        "consoleWarnings": 0,
+        "pageErrors": 0,
+        "networkFailures": 0
+      },
+      "screenshots": {
+        "webgl6View": {
+          "path": "reviews/track2_webgl_6view.png",
+          "absolutePath": "C:\\Users\\ckstn\\.gemini\\antigravity\\scratch\\leonida-v3-benchmark\\reviews\\track2_webgl_6view.png",
+          "width": 1920,
+          "height": 1280,
+          "bytes": 3795588,
+          "allTilesNonBlank": true,
+          "tileStats": [
+            {
+              "label": "[1] FRONT FULL (0°)",
+              "lumaMean": 187.9,
+              "lumaStd": 55.4,
+              "nonBlank": true
+            },
+            {
+              "label": "[2] 3/4 FRONT (35°)",
+              "lumaMean": 188.8,
+              "lumaStd": 55,
+              "nonBlank": true
+            },
+            {
+              "label": "[3] PORTRAIT MACRO (0°)",
+              "lumaMean": 144.2,
+              "lumaStd": 69.8,
+              "nonBlank": true
+            },
+            {
+              "label": "[4] SIDE PROFILE (90°)",
+              "lumaMean": 197.1,
+              "lumaStd": 47.2,
+              "nonBlank": true
+            },
+            {
+              "label": "[5] 180° BACK UPPER",
+              "lumaMean": 100.8,
+              "lumaStd": 82.2,
+              "nonBlank": true
+            },
+            {
+              "label": "[6] 180° BACK LOWER",
+              "lumaMean": 128,
+              "lumaStd": 75.1,
+              "nonBlank": true
+            }
+          ]
+        },
+        "duskHero": {
+          "path": "reviews/track2_dusk_hero.png",
+          "absolutePath": "C:\\Users\\ckstn\\.gemini\\antigravity\\scratch\\leonida-v3-benchmark\\reviews\\track2_dusk_hero.png",
+          "width": 1440,
+          "height": 900,
+          "bytes": 1118812
+        }
+      },
+      "passGate55Technical": true
+    },
+    "track3": {
+      "id": "track3",
+      "ready": true,
+      "trackStatus": "ready",
+      "switchError": null,
+      "loadTimeMs": 4622.6,
+      "arenaLoadTimeMs": 577,
+      "fps": 60,
+      "fpsMedian": 59.88,
+      "fpsP5": 59.52,
+      "fpsFromArena": 60,
+      "frameMsAvg": 16.67,
+      "frameMsP95": 16.8,
+      "frameMsMax": 17,
+      "triangles": 283664,
+      "vertices": 162402,
+      "drawCalls": 17,
+      "meshes": 15,
+      "materials": 12,
+      "activeTrackReported": "track3",
+      "trackMeta": {
+        "id": "track3",
+        "name": "Track 3: Clean-Room Swarm Neon",
+        "shortLabel": "T3 · Neon",
+        "paradigm": "Clean-Room Multi-Agent Swarm",
+        "model": "Gemini 4 Neon",
+        "technique": "MPFB2 CC0 Watertight Base + Sculpted Twin French Braids & Tailored 3D Wardrobe + RTX 2070 OptiX 2K PBR/AO Baking",
+        "notes": "Upgraded 12 PBR materials across 8 academic shader roles.",
+        "glbPath": "http://127.0.0.1:8767/tracks/track3-neon/leonida_v3_neon.glb?v=4"
+      },
+      "glbDisk": {
+        "path": "tracks/track3-neon/leonida_v3_neon.glb",
+        "bytes": 31456324,
+        "mb": 30
+      },
+      "arenaErrors": [],
+      "scopedDefectCounts": {
+        "consoleErrors": 0,
+        "consoleWarnings": 0,
+        "pageErrors": 0,
+        "networkFailures": 0
+      },
+      "screenshots": {
+        "webgl6View": {
+          "path": "reviews/track3_webgl_6view.png",
+          "absolutePath": "C:\\Users\\ckstn\\.gemini\\antigravity\\scratch\\leonida-v3-benchmark\\reviews\\track3_webgl_6view.png",
+          "width": 1920,
+          "height": 1280,
+          "bytes": 3839139,
+          "allTilesNonBlank": true,
+          "tileStats": [
+            {
+              "label": "[1] FRONT FULL (0°)",
+              "lumaMean": 187.2,
+              "lumaStd": 58.1,
+              "nonBlank": true
+            },
+            {
+              "label": "[2] 3/4 FRONT (35°)",
+              "lumaMean": 188.7,
+              "lumaStd": 56.8,
+              "nonBlank": true
+            },
+            {
+              "label": "[3] PORTRAIT MACRO (0°)",
+              "lumaMean": 146.3,
+              "lumaStd": 68.9,
+              "nonBlank": true
+            },
+            {
+              "label": "[4] SIDE PROFILE (90°)",
+              "lumaMean": 197.2,
+              "lumaStd": 47.1,
+              "nonBlank": true
+            },
+            {
+              "label": "[5] 180° BACK UPPER",
+              "lumaMean": 95.9,
+              "lumaStd": 80.6,
+              "nonBlank": true
+            },
+            {
+              "label": "[6] 180° BACK LOWER",
+              "lumaMean": 124.4,
+              "lumaStd": 76,
+              "nonBlank": true
+            }
+          ]
+        },
+        "duskHero": {
+          "path": "reviews/track3_dusk_hero.png",
+          "absolutePath": "C:\\Users\\ckstn\\.gemini\\antigravity\\scratch\\leonida-v3-benchmark\\reviews\\track3_dusk_hero.png",
+          "width": 1440,
+          "height": 900,
+          "bytes": 1158425
+        }
+      },
+      "passGate55Technical": true
+    }
+  },
+  "defects": {
+    "consoleErrors": [],
+    "consoleWarnings": [],
+    "pageErrors": [],
+    "networkFailures": []
+  }
+}
