@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>GTA VI — Lucia Caminos Hyper-Realism Character Study</title>
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%232a1144'/%3E%3Cstop offset='55%25' stop-color='%23ff2a85'/%3E%3Cstop offset='100%25' stop-color='%23ffbe5c'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='14' fill='url(%23g)'/%3E%3Ctext x='32' y='43' text-anchor='middle' font-family='Arial Black,Impact,sans-serif' font-size='30' fill='%23fff6e0'%3EVI%3C/text%3E%3C/svg%3E"
+    />
+    <link rel="stylesheet" href="./src/styles.css" />
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "./node_modules/three/build/three.module.js",
+          "three/addons/": "./node_modules/three/examples/jsm/"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <div id="viewport" aria-label="Lucia Caminos 3D WebGL Showcase"></div>
+
+    <div id="hud">
+      <!-- Top-Left Stylized GTA VI Badge & Live Telemetry -->
+      <header class="hud-panel hud-header">
+        <div class="vi-emblem" aria-hidden="true"><span>VI</span></div>
+        <div class="header-meta">
+          <div class="header-kicker">LEONIDA // VICE CITY STUDIO</div>
+          <div class="header-title">CHARACTER STUDY // LUCIA CAMINOS</div>
+          <div class="telemetry-row">
+            <span class="telemetry-pill" id="stat-fps">-- FPS</span>
+            <span class="telemetry-pill" id="stat-tris">-- TRIS</span>
+            <span class="telemetry-pill" id="stat-verts">-- VERTS</span>
+          </div>
+        </div>
+      </header>
+
+      <!-- Top-Center Live Recording Timer Badge -->
+      <div class="rec-badge" id="rec-badge" role="status" aria-live="polite">
+        <span class="rec-dot"></span>
+        <span id="rec-timer-text">REC 00:00.0 / 00:26.0</span>
+      </div>
+
+      <!-- Bottom-Left Environment & Shader Pass Selector -->
+      <section class="hud-panel hud-modes" aria-label="Environment and Shader Passes">
+        <div class="panel-label">
+          <span>ENVIRONMENT &amp; SHADER</span>
+          <span id="active-mode-tag">VICE_NEON</span>
+        </div>
+        <div class="btn-stack" id="mode-buttons">
+          <button class="hud-btn active" data-mode="VICE_NEON">
+            <span>Vice City Neon</span>
+            <span class="btn-dot" style="background: linear-gradient(135deg, #ff2a85, #00e5ff)"></span>
+          </button>
+          <button class="hud-btn" data-mode="CREAM_STUDIO">
+            <span>Warm Cream Studio</span>
+            <span class="btn-dot" style="background: #f3ede3; border: 1px solid rgba(0,0,0,0.2)"></span>
+          </button>
+          <button class="hud-btn" data-mode="CLAY">
+            <span>Clay Sculpt</span>
+            <span class="btn-dot" style="background: #c7b8a8"></span>
+          </button>
+          <button class="hud-btn" data-mode="WIREFRAME">
+            <span>Wireframe</span>
+            <span class="btn-dot" style="background: #00e5ff"></span>
+          </button>
+          <button class="hud-btn" data-mode="SSS_INSPECTOR">
+            <span>SSS Inspector</span>
+            <span class="btn-dot" style="background: #ff6e38"></span>
+          </button>
+        </div>
+
+        <!-- Collapsible Blender / MetaHuman .GLB Head Swapper (collapsed by default) -->
+        <div class="glb-section">
+          <button
+            class="hud-btn glb-toggle-btn"
+            id="btn-glb-toggle"
+            type="button"
+            aria-expanded="false"
+            aria-controls="glb-drawer"
+          >
+            <span>HEAD MESH (.GLB)</span>
+            <span class="glb-chevron" id="glb-chevron">▸</span>
+          </button>
+
+          <div class="glb-drawer" id="glb-drawer" hidden>
+            <div class="glb-active-row">
+              <span class="glb-active-label">ACTIVE</span>
+              <span class="glb-active-name" id="glb-active-name" title="Procedural Sculpt">Procedural Sculpt</span>
+            </div>
+
+            <input type="file" id="glb-file-input" accept=".glb,.gltf" hidden />
+            <button class="hud-btn glb-load-btn" id="btn-glb-load" type="button">
+              <span>Load .GLB Head</span>
+              <span>↑</span>
+            </button>
+
+            <div class="glb-sliders">
+              <label class="glb-slider-row">
+                <div class="glb-slider-meta">
+                  <span>Scale</span>
+                  <span id="glb-val-scale">1.00</span>
+                </div>
+                <input type="range" id="glb-scale" min="0.40" max="2.00" step="0.01" value="1.00" />
+              </label>
+
+              <label class="glb-slider-row">
+                <div class="glb-slider-meta">
+                  <span>Offset Y</span>
+                  <span id="glb-val-y">0.000</span>
+                </div>
+                <input type="range" id="glb-offset-y" min="-0.15" max="0.15" step="0.002" value="0.000" />
+              </label>
+
+              <label class="glb-slider-row">
+                <div class="glb-slider-meta">
+                  <span>Offset Z</span>
+                  <span id="glb-val-z">0.000</span>
+                </div>
+                <input type="range" id="glb-offset-z" min="-0.15" max="0.15" step="0.002" value="0.000" />
+              </label>
+
+              <label class="glb-slider-row">
+                <div class="glb-slider-meta">
+                  <span>Yaw</span>
+                  <span id="glb-val-yaw">0°</span>
+                </div>
+                <input type="range" id="glb-yaw" min="-180" max="180" step="1" value="0" />
+              </label>
+            </div>
+
+            <label class="glb-checkbox-row">
+              <input type="checkbox" id="glb-hide-hair" checked />
+              <span>Hide Procedural Hair</span>
+            </label>
+
+            <button class="hud-btn glb-restore-btn" id="btn-glb-restore" type="button" disabled>
+              <span>Restore Procedural Head</span>
+            </button>
+            <div class="hud-status-note" id="glb-status-note"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Bottom-Center 26s Cinematic Progress Scrubber -->
+      <section class="hud-panel hud-scrubber" aria-label="26s Trailer Cut Timeline">
+        <div class="scrubber-top">
+          <span id="scrubber-act">ACT I // OCEAN DRIVE REVEAL</span>
+          <span id="scrubber-time">00.0s / 26.0s</span>
+        </div>
+        <input
+          type="range"
+          id="cinematic-scrubber"
+          class="scrubber-range"
+          min="0"
+          max="26"
+          step="0.05"
+          value="0"
+          aria-label="Cinematic Timeline Position"
+        />
+      </section>
+
+      <!-- Right Compact Camera Preset Rail & 60fps Video Recorder -->
+      <aside class="hud-panel hud-right" aria-label="Camera Presets and Video Exporter">
+        <div class="panel-label">
+          <span>CAMERA DIRECTOR</span>
+          <span>60 FPS</span>
+        </div>
+        <div class="btn-stack" id="camera-buttons">
+          <button class="hud-btn active" data-preset="FULL_BODY">
+            <span>Full Body</span>
+            <span>1</span>
+          </button>
+          <button class="hud-btn" data-preset="PORTRAIT">
+            <span>Portrait Close-Up</span>
+            <span>2</span>
+          </button>
+          <button class="hud-btn" data-preset="LOW_ANGLE">
+            <span>Vice City Hero</span>
+            <span>3</span>
+          </button>
+          <button class="hud-btn" data-preset="SIDE_REAR_34">
+            <span>3/4 Turnaround</span>
+            <span>4</span>
+          </button>
+          <button class="hud-btn" data-preset="TURNTABLE">
+            <span>360° Turntable</span>
+            <span>5</span>
+          </button>
+          <button class="hud-btn" data-preset="CINEMATIC_26S">
+            <span>26s Trailer Cut</span>
+            <span>6</span>
+          </button>
+        </div>
+
+        <div class="utility-grid">
+          <button class="hud-btn" id="btn-autorotate">Auto-Rotate</button>
+          <button class="hud-btn" id="btn-reset">Reset View</button>
+        </div>
+
+        <button class="hud-btn btn-hide-hud" id="btn-hide-hud">Hide HUD (H)</button>
+
+        <button class="btn-record" id="btn-record">
+          <span id="btn-record-label">● Record 26s Video (.webm)</span>
+        </button>
+        <div class="hud-status-note" id="rec-status-note"></div>
+      </aside>
+    </div>
+
+    <button id="show-hud-pill" type="button">Show HUD (H)</button>
+
+    <!-- Drag-and-Drop .GLB Overlay -->
+    <div id="glb-dropzone" class="glb-dropzone" aria-hidden="true">
+      <div class="glb-dropzone-card">
+        <div class="glb-dropzone-kicker">BLENDER / METAHUMAN HEAD SWAPPER</div>
+        <div class="glb-dropzone-title">Drop .GLB / .GLTF Head Mesh Here</div>
+        <div class="glb-dropzone-sub">Local Draco + GLTFLoader · Auto-fitted to Lucia's contrapposto rig</div>
+      </div>
+    </div>
+
+    <script type="module" src="./src/main.js"></script>
+  </body>
+</html>

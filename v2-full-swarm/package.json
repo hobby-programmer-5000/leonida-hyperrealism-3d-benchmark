@@ -1,0 +1,13 @@
+{
+  "name": "leonida-v2-full-swarm",
+  "version": "2.0.0",
+  "description": "Leonida v2 — Reference-Guided Hyper-Realistic 3D WebGL Character Showcase",
+  "type": "module",
+  "main": "src/main.js",
+  "scripts": {
+    "check": "node --check src/config.js && node --check src/main.js && node --check src/cinema/cameraAndRecorder.js && node --check src/cinema/glbHeadLoader.js && node --check src/cinema/lookdevPostFx.js"
+  },
+  "dependencies": {
+    "three": "^0.187.0"
+  }
+}

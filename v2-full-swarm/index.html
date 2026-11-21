@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CHARACTER STUDY // LEONIDA</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23ff5ca8'/%3E%3Cstop offset='100%25' stop-color='%2344e6f5'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='14' fill='%23120f1c'/%3E%3Cpath d='M21 15h8v27h16v7H21z' fill='url(%23g)'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="./src/styles.css" />
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "./node_modules/three/build/three.module.js",
+      "three/addons/": "./node_modules/three/examples/jsm/"
+    }
+  }
+  </script>
+</head>
+<body>
+  <div id="viewport" class="viewport">
+    <canvas id="webgl-canvas" aria-label="Leonida v2 Real-Time 3D WebGL Character Viewport"></canvas>
+
+    <!-- Drag & Drop Overlay for .GLB Head Mesh -->
+    <div id="drop-zone" class="drop-zone" aria-hidden="true">
+      <div class="drop-zone__card">
+        <div class="drop-zone__tag">LOCAL GLTF / DRACO LOADER</div>
+        <div class="drop-zone__title">Drop .GLB / .GLTF Head Mesh</div>
+        <div class="drop-zone__sub">Mounts directly onto Leonida&rsquo;s headPivot (100% local, zero CDN)</div>
+      </div>
+    </div>
+
+    <!-- Startup Loading Veil -->
+    <div id="loading-overlay" class="loading-overlay" role="status" aria-live="polite">
+      <div class="loading-card">
+        <div class="loading-card__eyebrow">CHARACTER STUDY // LEONIDA</div>
+        <div id="loading-status" class="loading-card__status">Initializing WebGL2 PBR Pipeline&hellip;</div>
+        <div class="loading-bar"><div id="loading-bar-fill" class="loading-bar__fill"></div></div>
+      </div>
+    </div>
+
+    <!-- Outer-Edge Character Studio HUD -->
+    <div id="studio-hud" class="studio-hud">
+      <!-- Top-Left: Editorial Title Lockup -->
+      <header class="hud-corner hud-top-left">
+        <div class="brand-lockup glass-surface">
+          <div class="brand-lockup__title">CHARACTER STUDY <span class="brand-slash">//</span> LEONIDA</div>
+          <div class="brand-lockup__meta">
+            <span id="hud-mode-badge">VICE DUSK</span>
+            <span class="meta-dot">&bull;</span>
+            <span id="hud-model-badge">V2 PROCEDURAL</span>
+            <span class="meta-dot">&bull;</span>
+            <span id="hud-preset-badge">FULL BODY</span>
+            <span class="meta-dot">&bull;</span>
+            <span>WEBGL2 PBR</span>
+          </div>
+        </div>
+      </header>
+
+      <!-- Top-Right: Telemetry + Utility Toggles + Collapsible HEAD MESH (.GLB) Drawer -->
+      <aside class="hud-corner hud-top-right">
+        <div class="top-right-bar">
+          <div id="telemetry-pill" class="telemetry-pill glass-surface" title="Real-time render telemetry">
+            <span id="stat-fps">-- FPS</span>
+            <span class="meta-sep">|</span>
+            <span id="stat-tris">-- tris</span>
+            <span class="meta-sep">|</span>
+            <span id="stat-meshes">-- meshes</span>
+          </div>
+
+          <button id="btn-toggle-fx" class="util-btn glass-surface is-active" type="button" aria-pressed="true" title="Toggle Lookdev Post-FX: GTAO + 35mm Filmic Finish (F)">
+            FX
+          </button>
+
+          <button id="btn-toggle-refs" class="util-btn glass-surface" type="button" title="Toggle Lookdev Reference Sheet Strip (R)">
+            REFS
+          </button>
+
+          <button id="btn-toggle-head-drawer" class="util-btn glass-surface" type="button" aria-expanded="false" aria-controls="head-drawer" title="Custom Head Mesh (.GLB) Swapper">
+            HEAD MESH (.GLB)
+          </button>
+
+          <button id="btn-toggle-hud" class="util-btn glass-surface" type="button" title="Hide Studio HUD (H)">
+            HUD
+          </button>
+        </div>
+
+        <!-- Collapsible HEAD MESH (.GLB) Drawer (Collapsed by default) -->
+        <section id="head-drawer" class="head-drawer glass-surface" aria-label="Custom Head Mesh Loader">
+          <div class="head-drawer__header">
+            <span class="head-drawer__title">HEAD MESH (.GLB)</span>
+            <span id="head-status-badge" class="head-drawer__badge">Leonida Sculpt (Default)</span>
+          </div>
+
+          <div id="head-meta-text" class="head-drawer__meta">Drop .glb anywhere or browse local file</div>
+
+          <div class="head-drawer__actions">
+            <input id="head-file-input" type="file" accept=".glb,.gltf" hidden />
+            <button id="btn-choose-head" class="drawer-btn drawer-btn--primary" type="button">Load .GLB / .GLTF</button>
+            <button id="btn-restore-head" class="drawer-btn" type="button" disabled>Restore Default</button>
+          </div>
+
+          <div class="head-drawer__sliders">
+            <label class="slider-row">
+              <span>Scale</span>
+              <input id="slider-head-scale" type="range" min="0.40" max="2.20" step="0.01" value="1.00" />
+              <output id="val-head-scale">1.00&times;</output>
+            </label>
+            <label class="slider-row">
+              <span>Height Y</span>
+              <input id="slider-head-y" type="range" min="-0.12" max="0.12" step="0.002" value="0.000" />
+              <output id="val-head-y">0.0cm</output>
+            </label>
+            <label class="slider-row">
+              <span>Depth Z</span>
+              <input id="slider-head-z" type="range" min="-0.12" max="0.12" step="0.002" value="0.000" />
+              <output id="val-head-z">0.0cm</output>
+            </label>
+            <label class="slider-row">
+              <span>Yaw</span>
+              <input id="slider-head-rot" type="range" min="-180" max="180" step="1" value="0" />
+              <output id="val-head-rot">0&deg;</output>
+            </label>
+            <div class="slider-footer">
+              <label class="check-row">
+                <input id="check-head-skinmatch" type="checkbox" />
+                <span>Blend Skin Tone</span>
+              </label>
+              <button id="btn-reset-head-xform" class="link-btn" type="button" disabled>Reset</button>
+            </div>
+          </div>
+        </section>
+      </aside>
+
+      <!-- Bottom-Left: Reference Sheet Strip (above Mode Switcher) + View Mode Switcher -->
+      <section class="hud-corner hud-bottom-left">
+        <div id="ref-strip" class="ref-strip glass-surface" aria-label="Lookdev Reference Sheets">
+          <div class="ref-strip__label">LOOKDEV REFS</div>
+          <div id="ref-strip-items" class="ref-strip__items">
+            <!-- Populated dynamically from REFERENCE_SHEETS -->
+          </div>
+        </div>
+
+        <nav class="control-dock glass-surface" aria-label="Character Models">
+          <span class="dock-label">MODEL</span>
+          <div id="model-buttons" class="pill-group">
+            <button class="pill-btn is-active" data-model="procedural" type="button">v2 Proc</button>
+            <button class="pill-btn" data-model="hunyuan" type="button">Hunyuan</button>
+            <button class="pill-btn" data-model="mpfb2_photo" type="button">MPFB2 A</button>
+            <button class="pill-btn" data-model="super_hybrid" type="button">Hybrid B &#9733;</button>
+          </div>
+        </nav>
+
+        <nav class="control-dock glass-surface" aria-label="View Modes">
+          <span class="dock-label">LOOKDEV</span>
+          <div id="mode-buttons" class="pill-group">
+            <button class="pill-btn is-active" data-mode="VICE_NEON" type="button">Vice Dusk</button>
+            <button class="pill-btn" data-mode="CREAM_STUDIO" type="button">Cream Studio</button>
+            <button class="pill-btn" data-mode="CLAY" type="button">Clay</button>
+            <button class="pill-btn" data-mode="WIREFRAME" type="button">Wire</button>
+            <button class="pill-btn" data-mode="SSS_INSPECTOR" type="button">SSS</button>
+          </div>
+        </nav>
+      </section>
+
+      <!-- Bottom-Right: Camera Presets + 26s Cinematic Timeline & 60fps Recorder -->
+      <section class="hud-corner hud-bottom-right">
+        <nav class="control-dock glass-surface" aria-label="Camera Presets">
+          <span class="dock-label">CAMERA</span>
+          <div id="preset-buttons" class="pill-group">
+            <button class="pill-btn is-active" data-preset="FULL_BODY" type="button">Full Body</button>
+            <button class="pill-btn" data-preset="PORTRAIT" type="button">Portrait</button>
+            <button class="pill-btn" data-preset="PORTRAIT_34" type="button">3/4</button>
+            <button class="pill-btn" data-preset="LOW_ANGLE" type="button">Hero Low</button>
+            <button class="pill-btn" data-preset="SIDE_REAR_34" type="button">Turnaround</button>
+            <button class="pill-btn" data-preset="TURNTABLE" type="button">360&deg;</button>
+            <button class="pill-btn" data-preset="CINEMATIC_26S" type="button">26s Cut</button>
+          </div>
+        </nav>
+
+        <div class="timeline-dock glass-surface" aria-label="26s Cinematic Timeline & Recorder">
+          <button id="btn-cine-play" class="icon-btn" type="button" title="Play / Pause 26s Trailer Cut (Space)">&#9654;</button>
+          <div class="timeline-scrubber-wrap">
+            <div class="timeline-meta">
+              <span id="cine-shot-label" class="timeline-shot">01 &middot; Ocean Drive Reveal</span>
+              <span id="cine-time-readout" class="timeline-time">00.0 / 26.0s</span>
+            </div>
+            <input id="cine-scrubber" class="timeline-scrubber" type="range" min="0" max="26" step="0.05" value="0" aria-label="Cinematic Timeline Scrubber" />
+          </div>
+          <button id="btn-record-26s" class="rec-btn" type="button" title="Record 26.0s 60fps .webm Showcase">
+            <span class="rec-dot"></span>
+            <span id="rec-btn-label">REC 26s</span>
+          </button>
+        </div>
+      </section>
+    </div>
+
+    <!-- Subtle Show-HUD Hint when HUD is hidden -->
+    <button id="btn-show-hud-float" class="hud-restore-pill glass-surface" type="button" hidden title="Show HUD (H)">
+      HUD [H]
+    </button>
+
+    <!-- Reference Sheet Lightbox Modal -->
+    <div id="ref-lightbox" class="ref-lightbox" hidden role="dialog" aria-modal="true" aria-labelledby="ref-lightbox-title">
+      <div class="ref-lightbox__panel glass-surface">
+        <div class="ref-lightbox__header">
+          <span id="ref-lightbox-title" class="ref-lightbox__title">Lookdev Reference</span>
+          <div class="ref-lightbox__actions">
+            <button id="btn-ref-match" class="drawer-btn drawer-btn--primary" type="button">Match Camera &amp; Mode</button>
+            <button id="btn-ref-close" class="drawer-btn" type="button">Close [Esc]</button>
+          </div>
+        </div>
+        <img id="ref-lightbox-img" class="ref-lightbox__img" src="" alt="Lookdev Reference Sheet" />
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>

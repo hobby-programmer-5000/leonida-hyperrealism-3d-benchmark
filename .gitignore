@@ -1,0 +1,13 @@
+node_modules/
+__pycache__/
+*.pyc
+.env
+.env.*
+*.tmp
+_tmp_*
+_frames_26s/
+media/omni_prep/
+media/webgl_capture/*.webm
+media/webgl_capture/*.mp4
+.DS_Store
+Thumbs.db
