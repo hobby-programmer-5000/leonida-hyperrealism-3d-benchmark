@@ -1,11 +1,40 @@
-# Leonida Hyper-Realism 3D & Video Pipeline Benchmark (`v1` → `v2` → `Blender 5.3` → `Gemini Omni 1.2 Flash`)
+# Leonida Hyper-Realism 3D & Video Pipeline Benchmark (`v1` → `v2` → `v3 Preset C: Carbon vs Argon vs Neon` → `1080p Omni V2V`)
 
 > **Inspiration & Credit:** Inspired by **`@noclipepe`**'s frontier AI 3D modeling benchmarks on X ([Post 1](https://x.com/noclipepe/status/2123720356930224464) · [Post 2](https://x.com/noclipepe/status/2122881293637521868)).  
-> All `v2` assets, prompts, signage, and video outputs use the 100% original fictional character **`Leonida`** (zero third-party game franchise trademarks).
+> All `v2` & `v3` assets, prompts, signage, and video outputs use the 100% original fictional character **`Leonida`** (zero third-party game franchise trademarks).
 
 ---
 
-## 1. Flagship Result — `v2` 26s Full HD (`1080p`) Gemini Omni 1.2 Flash V2V Trailer
+## 0. NEW Flagship Result — `v3 Preset C` Clean-Room Benchmark (`T1 · Carbon` vs `T2 · Argon` vs `T3 · Neon`) & 20s `1080p` Omni V2V Trailer ★
+
+Built **100% from scratch** under [`WORKFLOW_V3_BLUEPRINT.md`](./WORKFLOW_V3_BLUEPRINT.md) (`Gate 0` IP-clean → `Gate 2.5` pre-flight → `Step 4` live Crossref DOI verification of 8 graphics papers in [`REFERENCES_V3.md`](./v3-preset-c-benchmark/REFERENCES_V3.md) → `Gate 4.5` fresh `0°/90°/180°` orthographic studio refs → `Gate 5.5` independent 6-view 360° WebGL2 QA):
+
+- **RLAIF + Human Champion (`T1 · Carbon` — `One-Shot Gemini 4 Carbon High`):** Passed Gate 5.5 on **1st try with `0` bounce-backs**, smallest GLB (`11.73 MB`), `251.4K` tris, `22` draw calls, `60.0 FPS`, dual-shell wet-cornea catchlights, 3D woven twin French braids + rear clasp, 180° stitched denim back pockets, and live morph `Blink_Both` + `Breath_Chest` + GPU hair sway!
+- **V3 Champion 20s `1080p` Omni V2V Trailer (`0` policy blocks, all 3 V3 clean-room refs accepted on 1st try!):** [`v3-preset-c-benchmark/media/omni_output/leonida_v3_t1_carbon_omni_20s_1080p.mp4`](./v3-preset-c-benchmark/media/omni_output/leonida_v3_t1_carbon_omni_20s_1080p.mp4) (`1920×1080 @ 24fps`, `20.075s`, `audio=1`, `15.05 MB`)
+
+![Leonida V3 Champion T1 Carbon — 20s 1080p Gemini Omni 1.2 Flash V2V Keyframes](./docs/gallery/v3_t1_omni_20s_1080p_6frames.png)
+
+### V3 Preset C Live 60 FPS WebGL2 3-Way Paradigm Scoreboard (`1440×900`, RTX 2070, 0 Errors / 0 Warnings / 0 404s)
+
+| Metric | Track 1: **One-Shot Carbon** ★ | Track 2: **Orchestration Argon** | Track 3: **Clean-Room Swarm Neon** |
+|---|---|---|---|
+| **Model & Paradigm** | `Gemini 4 Carbon (High)` (Zero-Shot Master Prompt) | `Gemini 4 Argon (High)` (Iterative Single-Agent) | `Gemini 4 Neon (XHigh)` (Specialist Asset + Arena + QA) |
+| **Gate 5.5 QA** | **PASS (1st Try)** | PASS (Pass 4) | PASS (Pass 5) |
+| **Steady FPS (`p5`)** | **`60.00 FPS`** (`59.52`) | **`59.99 FPS`** (`58.48`) | **`60.00 FPS`** (`59.52`) |
+| **Tris / Draw Calls / GLB** | `251,364` / `22` DC / **`11.73 MB`** | `204,576` / `99` DC / `21.54 MB` | **`283,664`** / **`17` DC** / `30.00 MB` |
+| **RLAIF Composite (1–10)** | **6.8 (#1 — Winner)** | 6.0 (#3) | 6.5 (#2) |
+
+| Track 1: `One-Shot Carbon` (Live WebGL2 6-View 360°) | Track 3: `Clean-Room Swarm Neon` (Live WebGL2 6-View 360°) |
+|---|---|
+| ![V3 T1 Carbon 6-View](./docs/gallery/v3_t1_carbon_webgl_6view.png) | ![V3 T3 Neon 6-View](./docs/gallery/v3_t3_neon_webgl_6view.png) |
+
+| Track 2: `Orchestration Argon` (Live WebGL2 6-View 360°) | Track 1: `One-Shot Carbon` (`MIAMI_DUSK` Live 8-Paper Shaders) |
+|---|---|
+| ![V3 T2 Argon 6-View](./docs/gallery/v3_t2_argon_webgl_6view.png) | ![V3 T1 Carbon Dusk Hero](./docs/gallery/v3_t1_carbon_dusk_hero.png) |
+
+---
+
+## 1. Prior Milestone — `v2` 26s Full HD (`1080p`) Gemini Omni 1.2 Flash V2V Trailer
 
 Guided by our deterministic `26.0s` (`624` frames, `1280×720 @ 24fps`, `0` HUD) `v2` WebGL2 3D showcase capture + **3 locked lookdev reference images** (`crop_portrait_front.png`, `crop_fullbody_front.png`, `ref_03_miami_dusk_scene.png`) — **zero policy blocks on the first try** (`1920×1080 @ 24fps`, `26.069s`, `28.97 MB`):
 
@@ -58,8 +87,18 @@ Guided by our deterministic `26.0s` (`624` frames, `1280×720 @ 24fps`, `0` HUD)
 
 ---
 
-## 5. Quickstart (Run `v2` Real-Time 60 FPS WebGL2 Viewer Locally)
+## 5. Quickstart (Run `v3` & `v2` Live 60 FPS WebGL2 Viewers Locally)
 
+### Run V3 Preset C 3-Track Benchmark Arena (`http://127.0.0.1:8767/`)
+```bash
+cd v3-preset-c-benchmark
+npm install
+npx http-server -p 8767 -c-1
+# Open http://127.0.0.1:8767/
+# Switch T1 · Carbon | T2 · Argon | T3 · Neon + Cream/Neutral/Dusk/Clay/Wire/SSS + 6-View 360° live!
+```
+
+### Run `v2` Showcase Viewer (`http://127.0.0.1:8766/`)
 ```bash
 cd v2-full-swarm
 npm install
@@ -68,9 +107,9 @@ npx http-server -p 8766 -c-1
 # Use bottom-left MODEL dock to compare: v2 Proc | Hunyuan | MPFB2 A | Hybrid B ★
 ```
 
-To regenerate the `v2` 1080p Omni V2V trailer (requires `GEMINI_API_KEY` + `ffmpeg` + `google-genai >= 3.2.0`):
+To regenerate the `v3` 20s 1080p Omni V2V trailer (requires `GEMINI_API_KEY` + `ffmpeg` + `google-genai >= 3.2.0`):
 ```bash
-python v2-full-swarm/scripts/omni_v2v_leonida.py --resolution 1080p --timeout 900
+python v3-preset-c-benchmark/scripts/omni_v2v_v3_carbon.py --resolution 1080p --timeout 900
 ```
 
 ---
@@ -79,8 +118,8 @@ python v2-full-swarm/scripts/omni_v2v_leonida.py --resolution 1080p --timeout 90
 
 | Contributor | Role & Verified Contributions (Audited Directly from `transcript.jsonl`) |
 |---|---|
-| **Human Lead Architect** ([`HobbyProgrammer5000`](https://github.com/hobby-programmer-5000)) | Project vision & `@noclipepe` benchmark selection; X authentication, `GEMINI_API_KEY` & Blender 5.3 setup; `"Leonida"` policy/trademark rebrand decision (`Step 359`); 4K realism paper & free Blender pipeline direction (`Steps 607, 673`); hands-on 360° visual QA exposing 4 real defects (`Steps 950, 968, 972, 1110`); honest bottleneck aftermath & V3 reusable workflow design (`Step 1112`). |
-| **AI Engineering Partner** ([`@antigravity-bot`](https://github.com/antigravity-bot), Google Antigravity) | End-to-end engineering, multi-agent orchestration, academic shader implementation, Blender 5.3 OptiX scripting, automated Playwright/WebGL2 verification, Omni V2V pipeline, and 1,117-step forensic post-mortem.<br>**Contributing Model Lineages:** `gemini-4-neon-xhigh` (Lead Orchestrator & 4+1 Full Swarm workers `face-hair`, `body-wardrobe`, `vicecity-world`, `director-hud`, `art-director` + Forensic Auditor), `gemini-4-hydrogen-xhigh` / `gemini-4-hydrogen-tiered-high` (Phase 0 scout, browser media inspector & lookdev ref generation), `gemini-4-argon-high` (Phase 1 blueprint), `gemini-3.8-flash` & `claude-opus-5-5-high` (Phase 3 staging/copy), `claude-sonnet-5-5-low` (Swarm stall monitor failover), `gemini-omni-1.2-flash` (1080p V2V photoreal re-rendering). |
+| **Human Lead Architect** ([`HobbyProgrammer5000`](https://github.com/hobby-programmer-5000)) | Project vision & `@noclipepe` benchmark selection; X authentication, `GEMINI_API_KEY` & Blender 5.3 setup; `"Leonida"` policy/trademark rebrand decision; 4K realism paper & free Blender pipeline direction; hands-on 360° visual QA & closed-loop Omni-to-Hybrid feedback insight; honest bottleneck aftermath, V3 reusable workflow design, Preset C `Carbon vs Argon vs Neon` selection, and RLAIF validation. |
+| **AI Engineering Partner** ([`@antigravity-bot`](https://github.com/antigravity-bot), Google Antigravity) | End-to-end engineering, multi-agent orchestration, Crossref-verified academic shader implementation, Blender 5.3 OptiX scripting, automated Gate 5.5 6-view Playwright/WebGL2 QA, 1080p Omni V2V pipelines, and forensic post-mortem.<br>**Contributing Model Lineages:** `gemini-4-carbon-high` (V3 Track 1 One-Shot Frontier Champion), `gemini-4-argon-high` (Phase 1 blueprint & V3 Track 2 Iterative Orchestrator), `gemini-4-neon-xhigh` (Lead Orchestrator, `v2` 4+1 Swarm & V3 Arena/Track 3/Gate 5.5 QA Swarm + Forensic Auditor), `gemini-4-hydrogen-xhigh` (Phase 0 scout & lookdev ref generation), `gemini-3.8-flash` & `claude-opus-5-5-high` (Phase 3 staging), `claude-sonnet-5-5-low` (v2 stall monitor), `gemini-omni-1.2-flash` (`v1`/`v2`/`v3` 1080p V2V photoreal trailers). |
 
 ---
 
