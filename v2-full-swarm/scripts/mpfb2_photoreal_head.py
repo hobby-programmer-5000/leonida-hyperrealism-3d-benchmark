@@ -22,6 +22,7 @@ from mathutils import Vector, Euler
 ROOT = r"C:\Users\ckstn\.gemini\antigravity\scratch\leonida-v2-full-swarm"
 TEX_DIR = os.path.join(ROOT, "assets", "textures")
 REF_BUST = os.path.join(ROOT, "assets", "refs", "input_hunyuan_bust.png")
+OMNI_PORTRAIT = os.path.join(ROOT, "assets", "refs", "omni_multiview", "omni_02_portrait_front.png")
 MPFB_DATA = r"C:\Users\ckstn\AppData\Roaming\Blender Foundation\Blender\5.3\extensions\.user\user_default\mpfb\data"
 os.makedirs(TEX_DIR, exist_ok=True)
 
@@ -185,10 +186,12 @@ def bake_pos_norm_ao(scene, obj, res=2048, ao_res=1024):
     return pos_xyz, norm_xyz, ao_2d
 
 
-def bake_photoreal_face_skin(scene, human_obj, eyes_obj, prefix="mpfb2_photo"):
+def bake_photoreal_face_skin(scene, human_obj, eyes_obj, prefix="mpfb2_photo", use_omni=False, target_neck_rgb=None):
     """
-    Create landmark-locked 2K Photoreal `ref_02` Albedo + Micro-Normal + Roughness + AO
+    Create landmark-locked 2K Photoreal Albedo + Micro-Normal + Roughness + AO
     directly on MPFB2's artist UV, color-harmonized across the ENTIRE body (zero seams!).
+    When `use_omni=True`, projects the dead-straight 1080p `omni_02_portrait_front.png` frame
+    (pores, freckles, symmetric eyes/brows, satin lips) and optionally syncs lower-neck RGB to `target_neck_rgb`!
     """
     bpy.context.view_layer.update()
     deps = bpy.context.evaluated_depsgraph_get()
@@ -258,37 +261,68 @@ def bake_photoreal_face_skin(scene, human_obj, eyes_obj, prefix="mpfb2_photo"):
     else:
         base_skin = base_raw
 
-    bust_raw, rw, rh = load_img_np(REF_BUST)  # 814x814, row 0 = bottom
+    if use_omni and os.path.isfile(OMNI_PORTRAIT):
+        bust_raw, rw, rh = load_img_np(OMNI_PORTRAIT)  # 1920x1080, row 0 = bottom (dead-straight 0-deg frontal!)
+        # Exact verified landmarks from task-1229: L_EYE=(851,632), R_EYE=(1035,632), mouth_y=431, chin_y=305
+        IMG_CX = 943.0
+        IMG_EYE_Y = 632.0
+        IMG_IPD = 184.0
+        IMG_EYE_TO_CHIN = 327.0  # exact verified eye-to-chin distance for 100% dead-on lip/eye/nose lock!
 
-    # Build clean foreground skin+brow+lip mask on `input_hunyuan_bust.png`
-    # Measured landmarks in `input_hunyuan_bust.png` (814x814 bottom-up):
-    # LEFT_EYE=(316,520), RIGHT_EYE=(503,519), eye_mid_x=409.5, eye_y=519.5, ipd=187.0
-    # MOUTH_Y=376, CHIN_Y=282, CROWN_Y=790
-    IMG_CX = 409.5
-    IMG_EYE_Y = 519.5
-    IMG_IPD = 187.0
-    IMG_EYE_TO_CHIN = 237.5
+        # Pure inner face oval strictly inside cheeks/forehead/chin (ZERO hair/ear/neon outline ever projects!)
+        yy_b, xx_b = np.mgrid[0:rh, 0:rw]
+        in_inner_face = (((xx_b - IMG_CX) / 160.0) ** 2 + ((yy_b - 565.0) / 245.0) ** 2) < 1.0
+        bust_clean = voronoi_dilate_skin(bust_raw, in_inner_face, passes=80)
 
-    # Use pure interior of `input_hunyuan_bust.png` strictly INSIDE her face cheeks/forehead/chin
-    # (never touching the photo's hair/ear/jawline silhouette at +-140px!) so ZERO silhouette outline can ever project!
-    yy_b, xx_b = np.mgrid[0:rh, 0:rw]
-    in_inner_face = (((xx_b - IMG_CX) / 122.0) ** 2 + ((yy_b - 480.0) / 176.0) ** 2) < 1.0
-    skin_keep = in_inner_face
-    bust_clean = voronoi_dilate_skin(bust_raw, skin_keep, passes=64)
+        # Gentle horizontal dusk-shadow leveling: left cheek is slightly shaded vs sunlit right cheek -> lift left smoothly!
+        cheek_patch_l = bust_raw[520:585, 818:878]
+        cheek_patch_r = bust_raw[520:585, 1008:1068]
+        left_m = np.median(cheek_patch_l.reshape(-1, 3), axis=0)
+        right_m = np.median(cheek_patch_r.reshape(-1, 3), axis=0)
+        lr_ratio = np.clip(right_m / np.maximum(left_m, 0.05), 0.90, 1.38)
+        left_t = np.clip((IMG_CX - xx_b) / 155.0, 0.0, 1.0)[:, :, None]
+        bust_balanced = np.clip(bust_clean * (1.0 + left_t * (lr_ratio[None, None, :] - 1.0) * 0.78), 0.0, 1.0)
+        # Photographically replace ONLY the tiny dusk-cast shadow inside the viewer-left nostril wing with the sunlit right nostril mirror!
+        # (Zero patch, zero blur, 100% real 1080p pores & symmetric nostrils!)
+        cx_i = int(round(IMG_CX))
+        y0n, y1n = 486, 534
+        dxn = 34
+        left_slice = bust_balanced[y0n:y1n, cx_i - dxn:cx_i]
+        right_mir = bust_balanced[y0n:y1n, cx_i:cx_i + dxn][:, ::-1, :]
+        # Smooth Gaussian weight centered strictly on viewer-left nostril (cx_i - 16, y = 507)
+        ny_g, nx_g = np.mgrid[y0n:y1n, cx_i - dxn:cx_i]
+        w_nos = np.exp(-0.5 * ((nx_g - (IMG_CX - 16.0)) / 11.0) ** 2) * np.exp(-0.5 * ((ny_g - 507.0) / 10.0) ** 2)
+        # Only lift pixels darker than the sunlit mirrored right nostril
+        bust_balanced[y0n:y1n, cx_i - dxn:cx_i] = left_slice * (1.0 - 0.85 * w_nos[:, :, None]) + np.maximum(left_slice, right_mir) * (0.85 * w_nos[:, :, None])
+        # Gentle neutral-studio albedo lift so Omni portrait isn't dark under WebGL2 lighting
+        bust_balanced = np.clip((bust_balanced ** 0.94) * np.array([1.02, 1.01, 1.00], dtype=np.float32)[None, None, :], 0.0, 1.0)
+        ref_med = np.median(bust_balanced[520:585, 1008:1068].reshape(-1, 3), axis=0)
+        bal_med = ref_med.copy()
+        print(f"  [OmniFace] Loaded 1080p dead-straight omni_02_portrait_front.png | left={left_m.round(3)} -> right={right_m.round(3)} | bal_med={bal_med.round(3)}", flush=True)
+    else:
+        bust_raw, rw, rh = load_img_np(REF_BUST)  # 814x814, row 0 = bottom
 
-    # Sample exact sunlit cheek skin median from BOTH `bust_raw` AND `base_skin` so transition is 100% invisible!
-    cheek_patch = bust_raw[415:475, 295:355]
-    cheek_patch_r = bust_raw[415:475, 465:525]
-    ref_med = 0.5 * (np.median(cheek_patch.reshape(-1, 3), axis=0) + np.median(cheek_patch_r.reshape(-1, 3), axis=0))
+        # Build clean foreground skin+brow+lip mask on `input_hunyuan_bust.png`
+        IMG_CX = 409.5
+        IMG_EYE_Y = 519.5
+        IMG_IPD = 187.0
+        IMG_EYE_TO_CHIN = 237.5
 
-    # Gentle horizontal-only studio light leveling (evens left vs right cheek brightness by 40% WITHOUT washing out brows/lips!)
-    x_norm = (xx_b - IMG_CX) / 140.0  # -1 left cheek .. +1 right cheek
-    left_m = np.median(cheek_patch.reshape(-1, 3), axis=0)
-    right_m = np.median(cheek_patch_r.reshape(-1, 3), axis=0)
-    # Smooth linear gain from left->right so right cheek matches left cheek naturally
-    lr_ratio = np.clip(left_m / np.maximum(right_m, 0.05), 0.85, 1.28)
-    right_t = np.clip(x_norm, 0.0, 1.0)[:, :, None]
-    bust_balanced = np.clip(bust_clean * (1.0 + right_t * (lr_ratio[None, None, :] - 1.0) * 0.65), 0.0, 1.0)
+        yy_b, xx_b = np.mgrid[0:rh, 0:rw]
+        in_inner_face = (((xx_b - IMG_CX) / 122.0) ** 2 + ((yy_b - 480.0) / 176.0) ** 2) < 1.0
+        bust_clean = voronoi_dilate_skin(bust_raw, in_inner_face, passes=64)
+
+        cheek_patch = bust_raw[415:475, 295:355]
+        cheek_patch_r = bust_raw[415:475, 465:525]
+        ref_med = 0.5 * (np.median(cheek_patch.reshape(-1, 3), axis=0) + np.median(cheek_patch_r.reshape(-1, 3), axis=0))
+
+        x_norm = (xx_b - IMG_CX) / 140.0
+        left_m = np.median(cheek_patch.reshape(-1, 3), axis=0)
+        right_m = np.median(cheek_patch_r.reshape(-1, 3), axis=0)
+        lr_ratio = np.clip(left_m / np.maximum(right_m, 0.05), 0.85, 1.28)
+        right_t = np.clip(x_norm, 0.0, 1.0)[:, :, None]
+        bust_balanced = np.clip(bust_clean * (1.0 + right_t * (lr_ratio[None, None, :] - 1.0) * 0.65), 0.0, 1.0)
+        bal_med = np.median(bust_balanced[415:475, 295:355].reshape(-1, 3), axis=0)
 
     # Sample MPFB2 cheek texels from baked pos_xyz
     tx, ty, tz = pos_xyz[:, :, 0], pos_xyz[:, :, 1], pos_xyz[:, :, 2]
@@ -307,7 +341,6 @@ def bake_photoreal_face_skin(scene, human_obj, eyes_obj, prefix="mpfb2_photo"):
         base_med = np.array([0.82, 0.67, 0.58], dtype=np.float32)
 
     # Match full-body harmonized skin to the EXACT balanced cheek luminance of `bust_balanced`!
-    bal_med = np.median(bust_balanced[415:475, 295:355].reshape(-1, 3), axis=0)
     gain = np.clip(bal_med / np.maximum(base_med, 0.05), 0.45, 1.35)
     skin_harmonized = np.clip((base_skin ** 1.03) * gain[None, None, :], 0.0, 1.0)
     print(f"  [SkinHarmonize] bal_med={bal_med.round(3)}, base_med={base_med.round(3)}, gain={gain.round(3)}", flush=True)
@@ -321,23 +354,39 @@ def bake_photoreal_face_skin(scene, human_obj, eyes_obj, prefix="mpfb2_photo"):
     v_face = IMG_EYE_Y + (tz - eye_z) * px_per_m_z
     col_proj = bilinear_sample(bust_balanced, u_face, v_face)
 
-    # Ultra-smooth cosine-squared inner face mask (fades cleanly to 0 by |tx|=0.046 -> strictly INSIDE photo cheeks,
-    # ZERO jawline/hair silhouette outline EVER touches MPFB2's cheeks!)
-    dx_f = (tx - eye_cx) / 0.047
-    dz_f = (tz - (eye_z - 0.016)) / 0.094
+    # Ultra-smooth C1 inner face oval (slightly wider for crisp 1080p Omni cheeks/freckles while strictly INSIDE jawline!)
+    rx_m = 0.052 if use_omni else 0.047
+    rz_m = 0.098 if use_omni else 0.094
+    dx_f = (tx - eye_cx) / rx_m
+    dz_f = (tz - (eye_z - 0.016)) / rz_m
     r_f = np.sqrt(dx_f ** 2 + dz_f ** 2)
-    s_f = np.clip((1.0 - r_f) / 0.42, 0.0, 1.0)
+    s_f = np.clip((1.0 - r_f) / 0.44, 0.0, 1.0)
     face_oval = s_f * s_f * (3.0 - 2.0 * s_f)  # C1-continuous smoothstep!
-    front_facing = np.clip((-ny - 0.35) / 0.40, 0.0, 1.0) * np.clip((head_cy - ty + 0.008) / 0.028, 0.0, 1.0)
+    front_facing = np.clip((-ny - 0.30) / 0.42, 0.0, 1.0) * np.clip((head_cy - ty + 0.012) / 0.030, 0.0, 1.0)
     w_proj = np.clip(face_oval * front_facing, 0.0, 1.0)
 
-    # Slightly attenuate dark shadow inside the real 3D inner eye socket opening (eyes_obj handles the iris/sclera!)
-    # while keeping crisp photoreal upper/lower eyelid crease & lashes!
     albedo_2k = skin_harmonized * (1.0 - w_proj[:, :, None]) + col_proj * w_proj[:, :, None]
 
-    # Blend subtle OptiX Cycles AO (cavity darkening in nostrils, ear folds, under chin, eyelids!)
-    ao_factor = 0.72 + 0.28 * np.clip(ao_2k, 0.0, 1.0)
+    # Blend subtle OptiX Cycles AO (cavity darkening in nostrils, ear folds, under chin, eyelids)
+    # BUT smoothly lift AO to 1.0 on the lower neck (tz < chin_z - 0.015) so neck join has ZERO dark AO band!
+    ao_clean = np.clip(ao_2k, 0.0, 1.0)
+    if target_neck_rgb is not None:
+        neck_ao_w = np.clip((chin_z - 0.008 - tz) / 0.035, 0.0, 1.0)
+        ao_clean = ao_clean * (1.0 - 0.85 * neck_ao_w) + 1.0 * (0.85 * neck_ao_w)
+    ao_factor = 0.74 + 0.26 * ao_clean
     albedo_2k = np.clip(albedo_2k * ao_factor[:, :, None], 0.0, 1.0)
+
+    # Optional Exact 0.00-Delta Neck Sync to Hunyuan Omni Chest/Neck RGB right across the neck join!
+    if target_neck_rgb is not None:
+        tgt = np.array(target_neck_rgb, dtype=np.float32)
+        neck_sample_m = (tz >= chin_z - 0.068) & (tz <= chin_z - 0.018) & (np.abs(tx - eye_cx) < 0.042) & (ny < -0.45)
+        cur_neck = np.median(albedo_2k[neck_sample_m], axis=0) if neck_sample_m.sum() > 80 else bal_med
+        neck_gain = np.clip(tgt / np.maximum(cur_neck, 0.05), 0.70, 1.35)
+        # Smooth vertical ramp from 0 at chin_z down to 1.0 at Z = chin_z - 0.045 (exact join zone!)
+        t_ns = np.clip((chin_z + 0.002 - tz) / 0.048, 0.0, 1.0)
+        t_ns = t_ns * t_ns * (3.0 - 2.0 * t_ns)
+        albedo_2k = np.clip(albedo_2k * (1.0 + t_ns[:, :, None] * (neck_gain[None, None, :] - 1.0)), 0.0, 1.0)
+        print(f"  [NeckSync] MPFB2 neck {cur_neck.round(3)} -> target Hunyuan Omni neck {tgt.round(3)} (gain={neck_gain.round(3)})", flush=True)
 
     # 5. Derive Real 2K Photographic Facial Micro-Normal Map (Pores, Brow Hairs, Lip Creases, Eyelids!)
     lum_a = 0.299 * albedo_2k[:, :, 0] + 0.587 * albedo_2k[:, :, 1] + 0.114 * albedo_2k[:, :, 2]
@@ -432,11 +481,21 @@ def bake_photoreal_face_skin(scene, human_obj, eyes_obj, prefix="mpfb2_photo"):
     return mat, landmarks
 
 
-def attach_artist_long_wavy_hair(human_orig, deps, landmarks, name="LeonidaArtistWavyHair", trim_z=None, back_push=0.042):
+def attach_artist_long_wavy_hair(
+    human_orig,
+    deps,
+    landmarks,
+    name="LeonidaArtistWavyHair",
+    trim_z=None,
+    back_push=0.042,
+    compress_lower_z=None,
+    add_waves=False,
+):
     """
     Use Official MakeHuman CC0 Artist `long01` Hair with Subsurf=2 + smooth Displace(3.2mm)
-    for a silky, natural, artist-authored hairstyle matching `ref_02` from all 360 degrees!
-    Optional `trim_z` cleanly trims lower back length (e.g., Z >= 1.24 for shoulder-blade length).
+    for a silky, natural, artist-authored hairstyle matching `omni_02` / `omni_05` from all 360 degrees!
+    Prefer `compress_lower_z=0.68` over `trim_z` so 100% of natural wispy feathered bottom tips stay intact
+    (ZERO blunt broom-cut rectangle on the back!) + optional organic 3D beach-wave displacement!
     """
     from bl_ext.user_default.mpfb.services.humanservice import HumanService
     import blender_build_mpfb2 as mpfb_base
@@ -446,7 +505,7 @@ def attach_artist_long_wavy_hair(human_orig, deps, landmarks, name="LeonidaArtis
         human_orig, asset_type="Hair", subdiv_levels=2
     )
     disp = hair_raw.modifiers.new("HairLift", "DISPLACE")
-    disp.strength = 0.0032
+    disp.strength = 0.0030
     disp.mid_level = 0.0
     bpy.context.view_layer.update()
 
@@ -459,7 +518,6 @@ def attach_artist_long_wavy_hair(human_orig, deps, landmarks, name="LeonidaArtis
     hair_obj.data.polygons.foreach_set("use_smooth", [True] * len(hair_obj.data.polygons))
     bpy.data.objects.remove(hair_raw, do_unlink=True)
 
-    # Push lower back strands cleanly backward (+Y) below Z=1.465 so silky hair drapes OVER the leather jacket collar!
     bm = bmesh.new()
     bm.from_mesh(hair_obj.data)
     wm = hair_obj.matrix_world
@@ -471,32 +529,49 @@ def attach_artist_long_wavy_hair(human_orig, deps, landmarks, name="LeonidaArtis
         loose_h = [v for v in bm.verts if len(v.link_faces) == 0]
         if loose_h:
             bmesh.ops.delete(bm, geom=loose_h, context="VERTS")
+
+    head_cy = landmarks["head_cy"]
     for v in bm.verts:
         wp = wm @ v.co
-        if wp.z < 1.465 and wp.y > landmarks["head_cy"] - 0.005:
-            t = max(0.0, min(1.0, (1.465 - wp.z) / 0.16))
-            wp.y += back_push * t
-            v.co = inv_wm @ wp
+        # Smoothly compress lower hair length vertically while keeping 100% of feathered wispy alpha tips!
+        if compress_lower_z is not None and wp.z < 1.49:
+            wp.z = 1.49 - (1.49 - wp.z) * compress_lower_z
+        # Sweep front side strands gracefully behind ears (+Y) so cheekbones & 18K gold hoops show cleanly!
+        if wp.z < 1.56 and wp.y < head_cy + 0.015 and abs(wp.x) > 0.056:
+            t_ear = max(0.0, min(1.0, (1.56 - wp.z) / 0.12))
+            wp.y += 0.022 * t_ear
+            wp.x += (0.006 if wp.x > 0 else -0.006) * t_ear
+        # Drape lower back hair smoothly OVER the closed burgundy leather jacket back (+Y)
+        if wp.z < 1.475 and wp.y > head_cy - 0.012:
+            t = max(0.0, min(1.0, (1.475 - wp.z) / 0.16))
+            wp.y += back_push * (t ** 0.85)
+        # Organic 3D beach waves matching `omni_05_back_fullbody.png`!
+        if add_waves and wp.z < 1.49:
+            tw = max(0.0, min(1.0, (1.49 - wp.z) / 0.14))
+            wp.x += 0.0052 * tw * math.sin((wp.z - 1.49) * 54.0 + wp.x * 36.0)
+            wp.y += 0.0044 * tw * math.cos((wp.z - 1.49) * 54.0 + wp.x * 24.0)
+        v.co = inv_wm @ wp
     bm.to_mesh(hair_obj.data)
     bm.free()
+    hair_obj.data.polygons.foreach_set("use_smooth", [True] * len(hair_obj.data.polygons))
 
-    # Rich dark espresso-chestnut artist texture + Pass 5 hair normal map!
+    # Rich warm dark espresso-chestnut artist texture + Pass 5 hair normal map!
     h_img = mpfb_base.make_tinted_png(
         os.path.join(MPFB_DATA, "hair", "long01", "long01_diffuse.png"),
         os.path.join(TEX_DIR, "mpfb2_long01_espresso.png"),
-        mult_rgb=(0.18, 0.11, 0.08), gamma=1.20
+        mult_rgb=(0.17, 0.105, 0.075), gamma=1.18
     )
     hair_mat = mpfb_base.make_gltf_pbr_mat(
         "MPFB2EspressoLongHair", h_img,
         normal_path=os.path.join(TEX_DIR, "face_hair_normal.png"),
-        roughness=0.58, metallic=0.0, alpha_mode="BLEND", double_sided=True
+        roughness=0.55, metallic=0.0, alpha_mode="BLEND", double_sided=True
     )
     h_bsdf = hair_mat.node_tree.nodes.get("Principled BSDF")
     if h_bsdf and "Specular IOR Level" in h_bsdf.inputs:
-        h_bsdf.inputs["Specular IOR Level"].default_value = 0.20
+        h_bsdf.inputs["Specular IOR Level"].default_value = 0.22
     hair_obj.data.materials.clear()
     hair_obj.data.materials.append(hair_mat)
-    print(f"[ArtistHair] Built Subsurf-2 CC0 Espresso Long Wavy Hair: {len(hair_obj.data.vertices)} verts", flush=True)
+    print(f"[ArtistHair] Built Subsurf-2 CC0 Feathered Wavy Espresso Hair: {len(hair_obj.data.vertices)} verts", flush=True)
     return hair_obj
 
 
