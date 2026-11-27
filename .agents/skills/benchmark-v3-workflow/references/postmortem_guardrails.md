@@ -3,7 +3,7 @@
 1. **Zero Trademark / Franchise Strings From Step 0:** Franchise names caused 3 policy blocks in `v1`; clean-room original naming achieved `0` policy blocks across `v2` and `v3` image gen + 1080p Omni V2V.
 2. **Never Partial-Rewarm Context (`lines[-15:]`):** If handing off across models or compactions, read the entire structured handoff contract verbatim before writing code.
 3. **Never Graft Heterogeneous 3D Meshes at the Neck:** Slicing a neural mesh and welding a parametric head caused back holes, hip patches, and neck funnels in `v2`. Build 100% continuous watertight anatomy from scratch.
-4. **Always Generate an Explicit `180°` Back Reference at Gate 4.5:** Without a rear orthographic turnaround, back views collapse into flat procedural colors or guessing.
+4. **Always Generate an Explicit `180°` Back Reference at Gate 4.5 (With Clean Multi-Ref Hygiene):** Without a rear orthographic turnaround, back views collapse into flat procedural colors or guessing. When using Nano Banana (`gemini-nano-banana-2.1` / `gemini-3-pro-image`) to build Gate 4.5 sheets, keep active references to `<=6` clean frontal/close-up anchors with minimal text labels (`character A`), strip forcing JSON keywords (`visible`/`dramatic`/`exposed`), sync accessory edits directly on the turnaround grid before extracting individual cells, and flatten/reset to a clean session after 2–3 iterative edits.
 5. **Offline Cycles PASS ≠ Live WebGL2 PASS:** V3 Gate 5.5 live Playwright WebGL2 QA caught 3 real bugs invisible in Blender Cycles:
    - Shared-material double `onBeforeCompile` GLSL injection crashes (`vV3Uv` / `v3BlendRNM` redefinition),
    - D3D11 ANGLE `warning X4000` from early returns in helper GLSL functions,
